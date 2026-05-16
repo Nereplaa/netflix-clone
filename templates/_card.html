@@ -1,0 +1,21 @@
+<div class="content-card" onclick="window.location='{{ url_for('user.detail', pid=p.program_id) }}'">
+  <div class="card-poster grad-{{ (p.program_id % 12) + 1 }}">
+    <div class="card-type-badge">{{ p.program_tipi }}</div>
+    <div class="card-overlay">
+      <h3 class="card-title">{{ p.program_adi }}</h3>
+      <div class="card-meta">
+        <span class="card-rating">⭐ {{ '%.1f'|format((p.ortalama_puan or 0)|float) if p.ortalama_puan else '—' }}</span>
+        <span class="card-views">👁 {{ p.toplam_izlenme }}</span>
+      </div>
+      <div class="card-genres">{{ (p.turler or '')[:40] }}{% if (p.turler or '')|length > 40 %}...{% endif %}</div>
+      {% if p.bolum_sayisi > 1 %}
+      <div class="card-episodes">{{ p.bolum_sayisi }} Bölüm · {{ p.bolum_uzunlugu }}dk</div>
+      {% else %}
+      <div class="card-episodes">{{ p.bolum_uzunlugu }} dk</div>
+      {% endif %}
+    </div>
+  </div>
+  {% if p.get('is_favorite') %}
+  <div class="card-fav-badge">♥</div>
+  {% endif %}
+</div>

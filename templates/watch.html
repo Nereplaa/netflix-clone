@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% block title %}İzle — {{ program.program_adi }}{% endblock %}
+
+{% block content %}
+<div class="watch-container">
+
+  <!-- ── Left: player + controls ──────────────────────────────────────── -->
+  <div class="watch-screen">
+
+    {% if has_video %}
+    <!-- Real HTML5 video player -->
+    <div class="video-wrap" id="video-wrap">
+
+      <!-- Resume overlay (shown on load if there's saved progress) -->
+      {% if progress and not progress.tamamlandi and progress.son_sure > 0 %}
+      <div class="resume-overlay" id="resume-overlay">
+        <div class="resume-box">
+          <div class="resume-icon">▶</div>
+          <p>
+            <strong>{{ program.program_adi }}</strong><br>
+            {% if program.program_tipi in ('Dizi','Tv Show') %}
+              Bölüm {{ progress.son_bolum_no }}, <strong>{{ progress.son_sure }}. dakikadan</strong> devam etmek ister misiniz?
+            {% else %}
+              <strong>{{ progress.son_sure }}. dakikadan</strong> devam etmek ister misiniz?
+            {% endif %}
+          </p>
+          <div class="resume-btns">
+            <button class="btn btn-primary" onclick="resumePlayback()">▶ Devam Et</button>
+            <button class="btn btn-ghost" onclick="startFresh()">Baştan Başla</button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <video id="main-video" controls preload="metadata">
+        <source src="{{ url_for('user.stream_video', pid=program.program_id, ep_num=start_ep) }}" type="video/mp4">
+        Tarayıcınız video oynatmayı desteklemiyor.
+      </video>
+    </div>
+
+    {% else %}
+    <!-- Dummy player for content without local video files -->
+    <div class="watch-player grad-{{ (program.program_id % 12) + 1 }}">
+      <div class="player-center">
+        <div class="player-icon">▶</div>
+        <h2 class="player-title">{{ program.program_adi }}</h2>
+        {% if program.program_tipi in ('Dizi','Tv Show') %}
+        <p class="player-sub">Bölüm {{ start_ep }} / {{ program.bolum_sayisi }}</p>
+        {% else %}
+        <p class="player-sub">Film · {{ program.bolum_uzunlugu }} dakika</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Controls -->
+    <div class="watch-controls">
+      <form method="POST" action="{{ url_for('user.watch', pid=program.program_id) }}" id="watch-form">
+
+        {% if program.program_tipi in ('Dizi','Tv Show') %}
+        <span class="ep-pill">
+          Bölüm {{ start_ep }} / {{ program.bolum_sayisi }}
+        </span>
+        {% endif %}
+
+        <div class="controls-grid">
+          {% if program.program_tipi in ('Dizi','Tv Show') and episodes %}
+          <div class="control-group">
+            <label class="control-label">Bölüm Seçin</label>
+            <select name="bolum_no" class="form-input" id="bolum-select">
+              {% for ep in episodes %}
+              <option value="{{ ep.bolum_no }}"
+                {% if ep.bolum_no == start_ep %}selected{% endif %}>
+                Bölüm {{ ep.bolum_no }} — {{ ep.bolum_adi }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          {% else %}
+          <input type="hidden" name="bolum_no" value="1">
+          {% endif %}
+
+          <div class="control-group">
+            <label class="control-label">İzleme Süresi (dakika)</label>
+            <input type="number" name="sure" id="sure-input" class="form-input"
+                   placeholder="Kaç dakika izlediniz?"
+                   value="{{ progress.son_sure if progress else 0 }}"
+                   min="0" max="{{ program.bolum_uzunlugu }}" required>
+          </div>
+        </div>
+
+        {% if progress and not progress.tamamlandi %}
+        <div class="watch-resume-info">
+          💾 Kayıtlı ilerleme: {% if program.program_tipi in ('Dizi','Tv Show') %}Bölüm {{ progress.son_bolum_no }}, {% endif %}{{ progress.son_sure }} dakika
+        </div>
+        {% endif %}
+
+        <div class="watch-actions">
+          <button type="submit" name="action" value="save" class="btn btn-outline">
+            💾 Kaldığım Yere Kaydet
+          </button>
+          <button type="submit" name="action" value="complete" id="complete-btn" class="btn btn-primary"
+                  onclick="return confirm('İzlemeyi tamamlandı olarak işaretlemek istiyor musunuz?')">
+            ✓ İzlemeyi Tamamla
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Right: rating panel ───────────────────────────────────────────── -->
+  <div class="watch-rating-panel">
+    <h3>Bu içeriği puanla</h3>
+    {% if progress %}
+    <form method="POST" action="{{ url_for('user.rate', pid=program.program_id) }}">
+      <div class="star-rating" id="star-rating">
+        {% for i in range(1, 11) %}
+        <span class="star {% if progress.puan and i <= progress.puan %}star-filled{% endif %}"
+              data-value="{{ i }}">★</span>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="puan" id="puan-input" value="{{ progress.puan or '' }}">
+      <button type="submit" class="btn btn-primary btn-full mt-1">Puanı Kaydet</button>
+    </form>
+    {% else %}
+    <p class="text-muted">Önce kaydet veya tamamla butonuna basın, ardından puan verebilirsiniz.</p>
+    {% endif %}
+
+    <div class="watch-back mt-2">
+      <a href="{{ url_for('user.detail', pid=program.program_id) }}" class="btn btn-ghost btn-full">← Detay Sayfasına Dön</a>
+    </div>
+  </div>
+
+</div><!-- /watch-container -->
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+/* ── Star rating ──────────────────────────────────────────────────── */
+const stars = document.querySelectorAll('.star');
+const puanInput = document.getElementById('puan-input');
+if (stars.length) {
+  stars.forEach(s => {
+    s.addEventListener('mouseover', () => {
+      const v = +s.dataset.value;
+      stars.forEach(x => x.classList.toggle('star-filled', +x.dataset.value <= v));
+    });
+    s.addEventListener('click', () => { puanInput.value = s.dataset.value; });
+  });
+  document.getElementById('star-rating').addEventListener('mouseleave', () => {
+    const v = +puanInput.value;
+    stars.forEach(x => x.classList.toggle('star-filled', v && +x.dataset.value <= v));
+  });
+}
+
+{% if has_video %}
+/* ── Video player ─────────────────────────────────────────────────── */
+const video       = document.getElementById('main-video');
+const sureInput   = document.getElementById('sure-input');
+const bolumSelect = document.getElementById('bolum-select');
+const programId   = {{ program.program_id }};
+const savedBolum  = {{ progress.son_bolum_no if progress else 1 }};
+const savedSure   = {{ progress.son_sure if progress else 0 }};   // minutes
+const hasProgress = {{ 'true' if (progress and not progress.tamamlandi and progress.son_sure > 0) else 'false' }};
+
+/* Sync time input with video playhead */
+video.addEventListener('timeupdate', () => {
+  sureInput.value = Math.floor(video.currentTime / 60);
+});
+
+/* Auto-save progress every 30 s (silent AJAX, no IzlemeLog entry) */
+let lastAutoSave = Date.now();
+video.addEventListener('timeupdate', () => {
+  if (Date.now() - lastAutoSave < 30000) return;
+  lastAutoSave = Date.now();
+  const ep = bolumSelect ? parseInt(bolumSelect.value) : 1;
+  fetch('/watch/autosave', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      program_id: programId,
+      bolum_no: ep,
+      sure: Math.floor(video.currentTime / 60)
+    })
+  });
+});
+
+/* Episode dropdown → swap video source */
+if (bolumSelect) {
+  bolumSelect.addEventListener('change', () => {
+    const ep = parseInt(bolumSelect.value);
+    video.src = `/video/${programId}/${ep}`;
+    video.load();
+    /* Seek to saved position if switching back to the saved episode */
+    video.addEventListener('loadedmetadata', function seekOnce() {
+      if (ep === savedBolum && savedSure > 0) {
+        video.currentTime = savedSure * 60;
+      }
+      video.removeEventListener('loadedmetadata', seekOnce);
+    });
+    video.play();
+  });
+}
+
+/* Resume overlay buttons */
+function resumePlayback() {
+  document.getElementById('resume-overlay').style.display = 'none';
+  video.currentTime = savedSure * 60;
+  video.play();
+}
+function startFresh() {
+  document.getElementById('resume-overlay').style.display = 'none';
+  video.currentTime = 0;
+  video.play();
+}
+
+/* Video ended → fill duration + prompt complete */
+video.addEventListener('ended', () => {
+  sureInput.value = Math.round(video.duration / 60);
+  if (confirm('İzlemeyi tamamlandı olarak işaretlemek istiyor musunuz?')) {
+    const ep = bolumSelect ? parseInt(bolumSelect.value) : 1;
+    /* set hidden bolum_no if it's a movie (no select) */
+    const hiddenBolum = document.querySelector('input[name="bolum_no"][type="hidden"]');
+    if (hiddenBolum) hiddenBolum.value = ep;
+
+    const form = document.getElementById('watch-form');
+    const btn  = document.createElement('input');
+    btn.type = 'hidden'; btn.name = 'action'; btn.value = 'complete';
+    form.appendChild(btn);
+    form.submit();
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

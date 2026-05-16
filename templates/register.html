@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kayıt Ol — Netflix Clone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+
+<div class="auth-bg"></div>
+<nav class="auth-nav"><span class="logo">NETFLIX</span></nav>
+
+<div class="auth-container auth-container-wide">
+  <div class="auth-card auth-card-wide">
+    <h1 class="auth-title">Kayıt Ol</h1>
+
+    <div class="flash-container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+      <div class="form-row">
+        <div class="form-group">
+          <input type="text" name="ad" placeholder="Ad" class="form-input"
+                 value="{{ request.form.get('ad','') }}" required>
+        </div>
+        <div class="form-group">
+          <input type="text" name="soyad" placeholder="Soyad" class="form-input"
+                 value="{{ request.form.get('soyad','') }}" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <input type="email" name="email" placeholder="E-mail" class="form-input"
+               value="{{ request.form.get('email','') }}" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <input type="password" name="sifre" placeholder="Şifre (min. 6 karakter)" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <input type="password" name="sifre_tekrar" placeholder="Şifre Tekrar" class="form-input" required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Doğum Tarihi</label>
+          <input type="date" name="dogum_tarihi" class="form-input"
+                 value="{{ request.form.get('dogum_tarihi','') }}"
+                 max="{{ now }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cinsiyet</label>
+          <select name="cinsiyet" class="form-input" required>
+            <option value="">Seçiniz...</option>
+            <option value="Erkek" {% if request.form.get('cinsiyet')=='Erkek' %}selected{% endif %}>Erkek</option>
+            <option value="Kadın" {% if request.form.get('cinsiyet')=='Kadın' %}selected{% endif %}>Kadın</option>
+            <option value="Diğer" {% if request.form.get('cinsiyet')=='Diğer' %}selected{% endif %}>Diğer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <input type="text" name="ulke" placeholder="Ülke" class="form-input"
+               value="{{ request.form.get('ulke','') }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Favori Türler <small>(tam olarak 3 seçin)</small></label>
+        <div class="genre-grid">
+          {% for genre in genres %}
+          <label class="genre-checkbox">
+            <input type="checkbox" name="favori_turler" value="{{ genre.tur_id }}"
+              {% if genre.tur_id|string in request.form.getlist('favori_turler') %}checked{% endif %}>
+            <span class="genre-label">{{ genre.tur_adi }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <small class="form-hint">Seçilen: <span id="genre-count">0</span> / 3</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">Kayıt Ol</button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Zaten üye misiniz? <a href="{{ url_for('auth.login') }}" class="auth-link">Giriş yapın</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+  const checkboxes = document.querySelectorAll('input[name="favori_turler"]');
+  const counter = document.getElementById('genre-count');
+  function updateCount() {
+    const n = [...checkboxes].filter(c => c.checked).length;
+    counter.textContent = n;
+    counter.style.color = n === 3 ? '#46d369' : '#e50914';
+    checkboxes.forEach(c => { if (!c.checked && n >= 3) c.disabled = true; else c.disabled = false; });
+  }
+  checkboxes.forEach(c => c.addEventListener('change', updateCount));
+  updateCount();
+</script>
+</body>
+</html>

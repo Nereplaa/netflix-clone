@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Profilim — Netflix Clone{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <div class="profile-header">
+    <div class="profile-avatar-large">{{ user.ad[0] }}{{ user.soyad[0] }}</div>
+    <div>
+      <h1 class="profile-name">{{ user.tam_ad }}</h1>
+      <p class="text-muted">{{ user.email }}</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number">{{ stats.izlenen_icerik or 0 }}</div>
+      <div class="stat-label">İzlenen İçerik</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ stats.toplam_sure or 0 }}</div>
+      <div class="stat-label">Toplam Dakika</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ '%.1f'|format((stats.ort_puan or 0)|float) }}</div>
+      <div class="stat-label">Ort. Puan</div>
+    </div>
+  </div>
+
+  <div class="profile-sections">
+
+    <!-- Profile Info -->
+    <div class="profile-section">
+      <h2 class="section-title">Profil Bilgileri</h2>
+      <form method="POST">
+        <input type="hidden" name="action" value="profile">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Ad</label>
+            <input type="text" name="ad" class="form-input" value="{{ user.ad }}" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Soyad</label>
+            <input type="text" name="soyad" class="form-input" value="{{ user.soyad }}" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">E-mail</label>
+            <input type="email" class="form-input" value="{{ user.email }}" disabled>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ülke</label>
+            <input type="text" name="ulke" class="form-input" value="{{ user.ulke }}" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Doğum Tarihi</label>
+          <input type="date" name="dogum_tarihi" class="form-input"
+                 value="{{ user.dogum_tarihi }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Profili Güncelle</button>
+      </form>
+    </div>
+
+    <!-- Password -->
+    <div class="profile-section">
+      <h2 class="section-title">Şifre Değiştir</h2>
+      <form method="POST">
+        <input type="hidden" name="action" value="password">
+        <div class="form-group">
+          <label class="form-label">Mevcut Şifre</label>
+          <input type="password" name="old_sifre" class="form-input" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Yeni Şifre</label>
+            <input type="password" name="new_sifre" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tekrar</label>
+            <input type="password" name="new_sifre2" class="form-input" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Şifreyi Güncelle</button>
+      </form>
+    </div>
+
+    <!-- Favorite Genres -->
+    <div class="profile-section">
+      <h2 class="section-title">Favori Türler</h2>
+      <form method="POST">
+        <input type="hidden" name="action" value="genres">
+        <div class="genre-grid">
+          {% for genre in genres %}
+          <label class="genre-checkbox">
+            <input type="checkbox" name="favori_turler" value="{{ genre.tur_id }}"
+              {% if genre.tur_id in fav_ids %}checked{% endif %}>
+            <span class="genre-label">{{ genre.tur_adi }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <small class="form-hint">Seçilen: <span id="genre-count">{{ fav_ids|length }}</span> / 3</small>
+        <button type="submit" class="btn btn-primary mt-1">Türleri Güncelle</button>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const checks = document.querySelectorAll('input[name="favori_turler"]');
+const cnt = document.getElementById('genre-count');
+function update() {
+  const n = [...checks].filter(c => c.checked).length;
+  cnt.textContent = n;
+  cnt.style.color = n === 3 ? '#46d369' : '#e50914';
+  checks.forEach(c => { if (!c.checked && n >= 3) c.disabled = true; else c.disabled = false; });
+}
+checks.forEach(c => c.addEventListener('change', update));
+update();
+</script>
+{% endblock %}

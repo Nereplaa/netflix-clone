@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}İzleme Geçmişim — Netflix Clone{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <h1 class="page-title">📋 İzleme Geçmişim</h1>
+
+  {% if items %}
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>İçerik</th>
+          <th>Tip</th>
+          <th>Bölüm</th>
+          <th>Süre (dk)</th>
+          <th>Puan</th>
+          <th>Durum</th>
+          <th>Tarih</th>
+          <th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><a href="{{ url_for('user.detail', pid=item.program_id) }}" class="table-link">{{ item.program_adi }}</a></td>
+          <td><span class="badge badge-sm">{{ item.program_tipi }}</span></td>
+          <td>{{ item.bolum_no }}</td>
+          <td>{{ item.izleme_suresi }}</td>
+          <td>
+            {% if item.puan %}
+            <span class="rating-pill">⭐ {{ item.puan }}/10</span>
+            {% else %}
+            <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.tamamlandi %}
+            <span class="badge badge-success">✓ Tamamlandı</span>
+            {% else %}
+            <span class="badge badge-pending">İzleniyor</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{{ item.izleme_tarihi.strftime('%d.%m.%Y %H:%M') if item.izleme_tarihi else '—' }}</td>
+          <td>
+            <a href="{{ url_for('user.watch', pid=item.program_id, bolum=item.bolum_no) }}"
+               class="btn btn-ghost btn-sm">▶ Devam</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Henüz izleme geçmişiniz bulunmuyor.</p>
+    <a href="{{ url_for('user.home') }}" class="btn btn-primary">İçerikleri Keşfet</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

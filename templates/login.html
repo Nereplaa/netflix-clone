@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş Yap — Netflix Clone</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-body">
+
+<div class="auth-bg"></div>
+
+<nav class="auth-nav">
+  <span class="logo">NETFLIX</span>
+</nav>
+
+<div class="auth-container">
+  <div class="auth-card">
+    <h1 class="auth-title">Giriş Yap</h1>
+
+    <div class="flash-container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
+      <div class="form-group">
+        <input type="email" name="email" placeholder="E-mail" class="form-input"
+               value="{{ request.form.get('email','') }}" required>
+      </div>
+      <div class="form-group">
+        <input type="password" name="sifre" placeholder="Şifre" class="form-input" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Giriş Yap</button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Netflix'e yeni misiniz?
+        <a href="{{ url_for('auth.register') }}" class="auth-link">Şimdi kayıt olun</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

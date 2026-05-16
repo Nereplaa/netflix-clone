@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}{{ user.tam_ad }} — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+  <div class="admin-page-header">
+    <h1 class="admin-title">👤 {{ user.tam_ad }}</h1>
+    <a href="{{ url_for('admin.user_list') }}" class="btn btn-ghost">← Kullanıcı Listesi</a>
+  </div>
+
+  <div class="profile-sections">
+    <div class="profile-section">
+      <h2 class="section-title">Kullanıcı Bilgileri</h2>
+      <div class="info-grid">
+        <div class="info-row"><span class="info-label">E-mail</span><span>{{ user.email }}</span></div>
+        <div class="info-row"><span class="info-label">Ülke</span><span>{{ user.ulke }}</span></div>
+        <div class="info-row"><span class="info-label">Cinsiyet</span><span>{{ user.cinsiyet }}</span></div>
+        <div class="info-row"><span class="info-label">Doğum Tarihi</span><span>{{ user.dogum_tarihi }}</span></div>
+        <div class="info-row"><span class="info-label">Kayıt Tarihi</span><span>{{ user.kayit_tarihi }}</span></div>
+        <div class="info-row">
+          <span class="info-label">Durum</span>
+          <span class="badge {{ 'badge-success' if user.aktif else 'badge-danger' }}">
+            {{ 'Aktif' if user.aktif else 'Pasif' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <h2 class="section-title">İstatistikler</h2>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-number">{{ stats.izlenen_icerik or 0 }}</div>
+          <div class="stat-label">İzlenen İçerik</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">{{ stats.toplam_sure or 0 }}</div>
+          <div class="stat-label">Toplam Dakika</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">{{ '%.1f'|format((stats.ort_puan or 0)|float) }}</div>
+          <div class="stat-label">Ort. Puan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="profile-section">
+    <h2 class="section-title">İzleme Geçmişi</h2>
+    {% if history %}
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>İçerik</th>
+            <th>Bölüm</th>
+            <th>Süre (dk)</th>
+            <th>Puan</th>
+            <th>Durum</th>
+            <th>Tarih</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in history %}
+          <tr>
+            <td>{{ item.program_adi }}</td>
+            <td>{{ item.bolum_no }}</td>
+            <td>{{ item.izleme_suresi }}</td>
+            <td>{{ item.puan or '—' }}</td>
+            <td>
+              {% if item.tamamlandi %}
+              <span class="badge badge-success">✓ Tamamlandı</span>
+              {% else %}
+              <span class="badge badge-sm">Devam Ediyor</span>
+              {% endif %}
+            </td>
+            <td class="text-muted">{{ item.izleme_tarihi.strftime('%d.%m.%Y %H:%M') if item.izleme_tarihi else '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">Bu kullanıcının izleme geçmişi bulunmuyor.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Kullanıcı Yönetimi — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+  <div class="admin-page-header">
+    <h1 class="admin-title">👥 Kullanıcı Yönetimi</h1>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Ad Soyad</th>
+          <th>E-mail</th>
+          <th>Ülke</th>
+          <th>Rol</th>
+          <th>İzleme</th>
+          <th>Durum</th>
+          <th>Kayıt Tarihi</th>
+          <th>İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="{{ 'row-inactive' if not u.aktif else '' }}">
+          <td class="text-muted">{{ u.kullanici_id }}</td>
+          <td>
+            <a href="{{ url_for('admin.user_detail', uid=u.kullanici_id) }}" class="table-link">
+              {{ u.ad }} {{ u.soyad }}
+            </a>
+          </td>
+          <td class="text-muted">{{ u.email }}</td>
+          <td>{{ u.ulke }}</td>
+          <td><span class="badge badge-{{ 'danger' if u.rol_adi=='admin' else 'sm' }}">{{ u.rol_adi }}</span></td>
+          <td>{{ u.izleme_sayisi }}</td>
+          <td>
+            {% if u.aktif %}
+            <span class="badge badge-success">Aktif</span>
+            {% else %}
+            <span class="badge badge-danger">Pasif</span>
+            {% endif %}
+          </td>
+          <td class="text-muted text-sm">
+            {{ u.kayit_tarihi.strftime('%d.%m.%Y') if u.kayit_tarihi else '—' }}
+          </td>
+          <td class="actions-cell">
+            <a href="{{ url_for('admin.user_detail', uid=u.kullanici_id) }}"
+               class="btn btn-ghost btn-sm">Detay</a>
+            {% if u.aktif and u.rol_adi != 'admin' %}
+            <form method="POST" action="{{ url_for('admin.user_deactivate', uid=u.kullanici_id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('{{ u.ad }} {{ u.soyad }} pasif yapılsın mı?')">
+              <button type="submit" class="btn btn-danger btn-sm">Pasif Yap</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

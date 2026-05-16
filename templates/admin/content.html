@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}İçerik Yönetimi — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+  <div class="admin-page-header">
+    <h1 class="admin-title">🎬 İçerik Yönetimi</h1>
+    <a href="{{ url_for('admin.content_add') }}" class="btn btn-primary">+ Yeni İçerik</a>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>İçerik Adı</th>
+          <th>Tip</th>
+          <th>Türler</th>
+          <th>Bölüm</th>
+          <th>Yıl</th>
+          <th>İzlenme</th>
+          <th>Ort. Puan</th>
+          <th>İşlemler</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in programs %}
+        <tr>
+          <td class="text-muted">{{ p.program_id }}</td>
+          <td><strong>{{ p.program_adi }}</strong></td>
+          <td><span class="badge badge-sm">{{ p.program_tipi }}</span></td>
+          <td class="text-muted text-sm">{{ (p.turler or '—')[:50] }}</td>
+          <td>{{ p.bolum_sayisi }}</td>
+          <td>{{ p.yayin_yili or '—' }}</td>
+          <td>{{ p.toplam_izlenme }}</td>
+          <td>{{ '%.1f'|format(p.ortalama_puan|float) if p.ortalama_puan else '—' }}</td>
+          <td class="actions-cell">
+            <a href="{{ url_for('admin.content_edit', pid=p.program_id) }}"
+               class="btn btn-ghost btn-sm">✏ Düzenle</a>
+            <form method="POST" action="{{ url_for('admin.content_delete', pid=p.program_id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('{{ p.program_adi }} silinsin mi?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑 Sil</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

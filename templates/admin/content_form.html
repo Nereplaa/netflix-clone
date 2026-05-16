@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ 'İçerik Düzenle' if program else 'Yeni İçerik' }} — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-container admin-form-container">
+  <div class="admin-page-header">
+    <h1 class="admin-title">{{ '✏ İçerik Düzenle' if program else '➕ Yeni İçerik Ekle' }}</h1>
+    <a href="{{ url_for('admin.content_list') }}" class="btn btn-ghost">← Geri</a>
+  </div>
+
+  <div class="form-card">
+    <form method="POST">
+      <div class="form-row">
+        <div class="form-group flex-2">
+          <label class="form-label">Program Adı *</label>
+          <input type="text" name="program_adi" class="form-input"
+                 value="{{ program.program_adi if program else '' }}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Program Tipi *</label>
+          <select name="program_tipi" class="form-input" required>
+            <option value="Film"    {% if program and program.program_tipi=='Film'    %}selected{% endif %}>Film</option>
+            <option value="Dizi"    {% if program and program.program_tipi=='Dizi'    %}selected{% endif %}>Dizi</option>
+            <option value="Tv Show" {% if program and program.program_tipi=='Tv Show' %}selected{% endif %}>Tv Show</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Açıklama</label>
+        <textarea name="aciklama" class="form-input form-textarea" rows="4">{{ program.aciklama if program else '' }}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Bölüm Sayısı</label>
+          <input type="number" name="bolum_sayisi" class="form-input"
+                 value="{{ program.bolum_sayisi if program else 1 }}" min="1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bölüm Uzunluğu (dk)</label>
+          <input type="number" name="bolum_uzunlugu" class="form-input"
+                 value="{{ program.bolum_uzunlugu if program else 90 }}" min="1" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Yayın Yılı</label>
+          <input type="number" name="yayin_yili" class="form-input"
+                 value="{{ program.yayin_yili if program else 2024 }}" min="1900" max="2030" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Türler * (en az 1 seçin)</label>
+        <div class="genre-grid">
+          {% for genre in genres %}
+          <label class="genre-checkbox">
+            <input type="checkbox" name="tur_ids" value="{{ genre.tur_id }}"
+              {% if current_tur_ids is defined and genre.tur_id in current_tur_ids %}checked{% endif %}>
+            <span class="genre-label">{{ genre.tur_adi }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('admin.content_list') }}" class="btn btn-ghost">İptal</a>
+        <button type="submit" class="btn btn-primary">
+          {{ 'Güncelle' if program else 'Ekle' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

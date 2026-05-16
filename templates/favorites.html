@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Favorilerim — Netflix Clone{% endblock %}
+
+{% block content %}
+<div class="page-container">
+  <div class="page-header">
+    <h1 class="page-title">♥ Favorilerim</h1>
+
+    <form method="GET" class="inline-filter">
+      <select name="tur_id" class="filter-select" onchange="this.form.submit()">
+        <option value="">Tüm Türler</option>
+        {% for genre in genres %}
+        <option value="{{ genre.tur_id }}"
+          {% if selected_tur and selected_tur == genre.tur_id|string %}selected{% endif %}>
+          {{ genre.tur_adi }}
+        </option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  {% if items %}
+  <div class="content-grid">
+    {% for p in items %}
+    <div class="content-card" onclick="window.location='{{ url_for('user.detail', pid=p.program_id) }}'">
+      <div class="card-poster grad-{{ (p.program_id % 12) + 1 }}">
+        <div class="card-type-badge">{{ p.program_tipi }}</div>
+        <div class="card-overlay">
+          <h3 class="card-title">{{ p.program_adi }}</h3>
+          <div class="card-meta">
+            <span>⭐ {{ '%.1f'|format(p.ortalama_puan|float) }}</span>
+            <span>{{ p.yayin_yili or '' }}</span>
+          </div>
+          <div class="card-genres">{{ (p.turler or '')[:40] }}</div>
+        </div>
+      </div>
+      <div class="card-actions" onclick="event.stopPropagation()">
+        <form method="POST" action="{{ url_for('user.toggle_favorite', pid=p.program_id) }}">
+          <input type="hidden" name="next" value="{{ url_for('user.favorites') }}">
+          <button type="submit" class="btn-icon btn-remove" title="Favorilerden Çıkar">♥</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Henüz favori içerik eklemediniz.</p>
+    <a href="{{ url_for('user.home') }}" class="btn btn-primary">İçerikleri Keşfet</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

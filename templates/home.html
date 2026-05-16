@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Ana Sayfa — Netflix Clone{% endblock %}
+
+{% block content %}
+<!-- Filter Bar -->
+<div class="filter-bar">
+  <form method="GET" action="{{ url_for('user.home') }}" class="filter-form">
+    <input type="text" name="q" placeholder="İçerik ara..." class="filter-input"
+           value="{{ filters.q or '' }}">
+
+    <select name="tur_id" class="filter-select">
+      <option value="">Tüm Türler</option>
+      {% for genre in genres %}
+      <option value="{{ genre.tur_id }}"
+        {% if filters.tur_id and filters.tur_id == genre.tur_id|string %}selected{% endif %}>
+        {{ genre.tur_adi }}
+      </option>
+      {% endfor %}
+    </select>
+
+    <select name="tipi" class="filter-select">
+      <option value="">Tüm Tipler</option>
+      <option value="Film"    {% if filters.tipi=='Film'    %}selected{% endif %}>Film</option>
+      <option value="Dizi"    {% if filters.tipi=='Dizi'    %}selected{% endif %}>Dizi</option>
+      <option value="Tv Show" {% if filters.tipi=='Tv Show' %}selected{% endif %}>Tv Show</option>
+    </select>
+
+    <input type="number" name="yayin_yili" placeholder="Yıl" class="filter-input filter-input-sm"
+           value="{{ filters.yayin_yili or '' }}" min="1900" max="2030">
+
+    <input type="number" name="min_puan" placeholder="Min. Puan" class="filter-input filter-input-sm"
+           value="{{ filters.min_puan or '' }}" min="1" max="10" step="0.1">
+
+    <select name="siralama" class="filter-select">
+      <option value="">Sıralama</option>
+      <option value="puan"    {% if filters.siralama=='puan'    %}selected{% endif %}>En Yüksek Puan</option>
+      <option value="izlenme" {% if filters.siralama=='izlenme' %}selected{% endif %}>En Çok İzlenen</option>
+      <option value="yil"     {% if filters.siralama=='yil'     %}selected{% endif %}>En Yeni</option>
+      <option value="ad"      {% if filters.siralama=='ad'      %}selected{% endif %}>A-Z</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Ara</button>
+    <a href="{{ url_for('user.home') }}" class="btn btn-ghost">Sıfırla</a>
+  </form>
+</div>
+
+<!-- Recommendations -->
+{% if recommendations and not (filters.q or filters.tur_id or filters.tipi) %}
+<section class="content-section">
+  <h2 class="section-title">🎯 Sizin İçin Öneriler</h2>
+  <div class="cards-row">
+    {% for p in recommendations %}{% include '_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Top Rated -->
+{% if top_rated and not (filters.q or filters.tur_id or filters.tipi) %}
+<section class="content-section">
+  <h2 class="section-title">⭐ En Yüksek Puanlı</h2>
+  <div class="cards-row">
+    {% for p in top_rated %}{% include '_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Most Watched -->
+{% if most_watched and not (filters.q or filters.tur_id or filters.tipi) %}
+<section class="content-section">
+  <h2 class="section-title">🔥 En Çok İzlenen</h2>
+  <div class="cards-row">
+    {% for p in most_watched %}{% include '_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- All / Search Results -->
+<section class="content-section">
+  <h2 class="section-title">
+    {% if filters.q %}"{{ filters.q }}" için {{ programs|length }} sonuç
+    {% elif filters.tur_id or filters.tipi %}Filtreleme Sonuçları ({{ programs|length }})
+    {% else %}Tüm İçerikler{% endif %}
+  </h2>
+
+  {% if programs %}
+  <div class="content-grid">
+    {% for p in programs %}{% include '_card.html' %}{% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>Aramanıza uygun içerik bulunamadı.</p>
+    <a href="{{ url_for('user.home') }}" class="btn btn-primary">Tüm İçerikleri Gör</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}{{ program.program_adi }} — Netflix Clone{% endblock %}
+
+{% block content %}
+<div class="detail-hero grad-{{ (program.program_id % 12) + 1 }}">
+  <div class="detail-hero-overlay">
+    <div class="detail-hero-content">
+      <div class="detail-badges">
+        <span class="badge badge-type">{{ program.program_tipi }}</span>
+        {% if program.yayin_yili %}<span class="badge">{{ program.yayin_yili }}</span>{% endif %}
+        {% if program.bolum_sayisi > 1 %}
+        <span class="badge">{{ program.bolum_sayisi }} Bölüm</span>
+        {% endif %}
+      </div>
+      <h1 class="detail-title">{{ program.program_adi }}</h1>
+      <div class="detail-genres">{{ program.turler or '—' }}</div>
+      <div class="detail-stats">
+        <span>⭐ <strong>{{ '%.1f'|format(program.ortalama_puan|float) if program.ortalama_puan else '—' }}</strong>/10</span>
+        <span>👁 {{ program.toplam_izlenme }} izlenme</span>
+        <span>⏱ {{ program.bolum_uzunlugu }} dk/bölüm</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="detail-body">
+  <div class="detail-main">
+
+    <!-- Description -->
+    <div class="detail-card">
+      <h2 class="detail-section-title">Açıklama</h2>
+      <p class="detail-description">{{ program.aciklama or 'Açıklama bulunmuyor.' }}</p>
+    </div>
+
+    <!-- Watch Progress (for series) -->
+    {% if progress and program.program_tipi in ('Dizi','Tv Show') %}
+    <div class="detail-card progress-card">
+      <h2 class="detail-section-title">Kaldığınız Yer</h2>
+      <p>Bölüm {{ progress.son_bolum_no }} · {{ progress.son_sure }} dakika</p>
+      {% if progress.tamamlandi %}
+      <span class="badge badge-success">✓ Tamamlandı</span>
+      {% else %}
+      <a href="{{ url_for('user.watch', pid=program.program_id, bolum=progress.son_bolum_no) }}"
+         class="btn btn-primary mt-1">▶ Kaldığım Yerden Devam Et</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Episode List (for series) -->
+    {% if episodes and program.program_tipi in ('Dizi','Tv Show') %}
+    <div class="detail-card">
+      <h2 class="detail-section-title">Bölümler</h2>
+      <div class="episode-list">
+        {% for ep in episodes %}
+        <div class="episode-item {% if progress and progress.son_bolum_no == ep.bolum_no %}episode-current{% endif %}">
+          <div class="episode-info">
+            <span class="ep-number">{{ ep.bolum_no }}</span>
+            <span class="ep-name">{{ ep.bolum_adi }}</span>
+            <span class="ep-duration">{{ ep.sure }} dk</span>
+          </div>
+          <a href="{{ url_for('user.watch', pid=program.program_id, bolum=ep.bolum_no) }}"
+             class="btn btn-ghost btn-sm">▶ İzle</a>
+        </div>
+        {% endfor %}
+        {% if program.bolum_sayisi > 10 %}
+        <p class="episode-more">... ve {{ program.bolum_sayisi - 10 }} bölüm daha</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div class="detail-sidebar">
+
+    <!-- Action Buttons -->
+    <div class="detail-card">
+      <a href="{{ url_for('user.watch', pid=program.program_id) }}" class="btn btn-primary btn-full">
+        ▶ {% if progress and not progress.tamamlandi %}Devam Et{% else %}İzle{% endif %}
+      </a>
+
+      <form method="POST" action="{{ url_for('user.toggle_favorite', pid=program.program_id) }}" class="mt-1">
+        <input type="hidden" name="next" value="{{ url_for('user.detail', pid=program.program_id) }}">
+        <button type="submit" class="btn btn-outline btn-full">
+          {% if is_fav %}♥ Favorilerden Çıkar{% else %}♡ Favoriye Ekle{% endif %}
+        </button>
+      </form>
+    </div>
+
+    <!-- User Rating -->
+    <div class="detail-card">
+      <h3 class="detail-section-title">Puanın</h3>
+      {% if progress %}
+        <form method="POST" action="{{ url_for('user.rate', pid=program.program_id) }}">
+          <div class="star-rating" id="star-rating">
+            {% for i in range(1, 11) %}
+            <span class="star {% if program.get('user_puan') and i <= program.user_puan %}star-filled{% endif %}"
+                  data-value="{{ i }}">★</span>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="puan" id="puan-input"
+                 value="{{ program.get('user_puan') or '' }}">
+          <div class="rating-display">
+            {% if program.get('user_puan') %}
+            <span>Puanınız: <strong>{{ program.user_puan }}/10</strong></span>
+            {% else %}
+            <span class="text-muted">Henüz puan vermediniz</span>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary btn-full mt-1">Puanı Kaydet</button>
+        </form>
+      {% else %}
+        <p class="text-muted">Puan vermek için önce izleyin.</p>
+      {% endif %}
+    </div>
+
+    <!-- Watch Status -->
+    <div class="detail-card">
+      <h3 class="detail-section-title">Durum</h3>
+      {% if progress %}
+        <p class="status-watched">✓ İzlendi
+          {% if progress.tamamlandi %}<span class="badge badge-success">Tamamlandı</span>{% endif %}
+        </p>
+      {% else %}
+        <p class="text-muted">Henüz izlemediniz</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+const stars = document.querySelectorAll('.star');
+const input = document.getElementById('puan-input');
+stars.forEach(s => {
+  s.addEventListener('mouseover', () => {
+    const v = +s.dataset.value;
+    stars.forEach(x => x.classList.toggle('star-filled', +x.dataset.value <= v));
+  });
+  s.addEventListener('click', () => {
+    input.value = s.dataset.value;
+    stars.forEach(x => x.classList.toggle('star-filled', +x.dataset.value <= +s.dataset.value));
+  });
+});
+document.getElementById('star-rating').addEventListener('mouseleave', () => {
+  const v = +input.value;
+  stars.forEach(x => x.classList.toggle('star-filled', v && +x.dataset.value <= v));
+});
+</script>
+{% endblock %}

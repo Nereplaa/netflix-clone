@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Netflix Clone{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+  <div class="admin-header">
+    <h1 class="admin-title">🎬 Yönetici Paneli</h1>
+    <p class="text-muted">Hoş geldiniz, {{ current_user_name }}</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card stat-card-admin">
+      <div class="stat-icon">👥</div>
+      <div class="stat-number">{{ stats.kullanici_sayisi }}</div>
+      <div class="stat-label">Kayıtlı Kullanıcı</div>
+    </div>
+    <div class="stat-card stat-card-admin">
+      <div class="stat-icon">🎬</div>
+      <div class="stat-number">{{ stats.program_sayisi }}</div>
+      <div class="stat-label">İçerik</div>
+    </div>
+    <div class="stat-card stat-card-admin">
+      <div class="stat-icon">👁</div>
+      <div class="stat-number">{{ stats.toplam_izlenme }}</div>
+      <div class="stat-label">Toplam İzlenme</div>
+    </div>
+    <div class="stat-card stat-card-admin">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-number">{{ stats.toplam_puan }}</div>
+      <div class="stat-label">Verilen Puan</div>
+    </div>
+  </div>
+
+  <div class="admin-quick-links">
+    <a href="{{ url_for('admin.content_add') }}" class="quick-link-card">
+      <span class="ql-icon">➕</span>
+      <span>Yeni İçerik Ekle</span>
+    </a>
+    <a href="{{ url_for('admin.genre_list') }}" class="quick-link-card">
+      <span class="ql-icon">🏷</span>
+      <span>Tür Yönetimi</span>
+    </a>
+    <a href="{{ url_for('admin.user_list') }}" class="quick-link-card">
+      <span class="ql-icon">👤</span>
+      <span>Kullanıcılar</span>
+    </a>
+    <a href="{{ url_for('admin.reports') }}" class="quick-link-card">
+      <span class="ql-icon">📊</span>
+      <span>Raporlar</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

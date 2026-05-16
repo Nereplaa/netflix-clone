@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+env.bak/
+venv.bak/
+
+# Environment variables
+.env
+
+# Local media and temp files
+animeler/
+claude_prompt.txt
+CLAUDE.md
+
+# OS generated files
+.DS_Store
+Thumbs.db
